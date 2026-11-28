@@ -3,6 +3,8 @@
 
 # Object files
 *.o
+**/*.o
+**/a.out
 *.ko
 *.obj
 *.elf
