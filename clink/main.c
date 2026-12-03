@@ -27,6 +27,13 @@ Arg *create(int n_val, char *arg_val)
    return new_arg;
 }
 
+Arg *insert_arg_start(Arg *head, int n_val, char *arg_val)
+{
+    Arg *new_head = create(n_val, arg_val);
+    new_head->next = head;
+    return new_head;
+}
+
 void insert_arg(Arg *head, int n_val, char *arg_val)
 {
     while (head->next)
@@ -74,6 +81,13 @@ int main(int argc, char * argv[])
         insert_arg(head, i, argv[i]);
     }
     
+    char *root_str = "ROOT NODE";
+    char *list_bgn = "beginning node";
+
+    head = insert_arg_start(head, -1, root_str);
+    head = insert_arg_start(head, -2, root_str);
+
+
     if (argc >= 2)
     {
         print_args(head);
