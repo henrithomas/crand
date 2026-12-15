@@ -68,11 +68,21 @@ void dynacint_pop(DynacInt *di) {
     if (di->capacity / di->n == 4) {
         di->capacity = di->capacity / 2;
         printf("resizing array to %zu\n", di->capacity);
+
+        int *tmp = realloc(di->data, di->capacity * sizeof(int));
+        if (tmp == NULL) {
+           size_t c_attempt = di->capacity;
+           di->capacity = di->capacity * 2; 
+
+           fprintf(stderr, "failed to reduce array to new capacity: %zu -> %zu\n",di->capacity, c_attempt);
+           printf("array capacit reset\n");
+        }
+        di->data = tmp;
     }
 }
 
 void dynacint_print(DynacInt *di) {
-    printf("int array - length %zu - capacity %zu\n", di->n, di->capacity);
+    printf("int array %p -> length %zu - capacity %zu\n", di->data, di->n, di->capacity);
     for (size_t i = 0; i < di->n; i++) {
         printf("%d ", di->data[i]);
     }
@@ -147,6 +157,8 @@ int main() {
     printf("\ncreating dynac-int for int\n");
     DynacInt *di = dynacint_init(capacity);
     
+    dynacint_print(di);
+
     for (int i = 0; i < 18; i++) {
         int x = i * 3;
         dynacint_append(di, x);
