@@ -108,7 +108,7 @@ void dynac_append(Dynac *dyn, void *val) {
         dyn->capacity *= 2;
 
         printf("resizing array to %zu\n", dyn->capacity);
-        int *tmp = realloc(dyn->data, dyn->capacity * dyn->elem_size);
+        void *tmp = realloc(dyn->data, dyn->capacity * dyn->elem_size);
         if (tmp == NULL)
         {
             // regrets
