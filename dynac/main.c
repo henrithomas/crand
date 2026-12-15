@@ -57,11 +57,18 @@ void dynacint_append(DynacInt *di, int val) {
         di->data = tmp;
     }
 
-    di->data[di->n] = val; di->n++;
+    di->data[di->n] = val; 
+    di->n++;
 }
 
 void dynacint_pop(DynacInt *di) {
-    
+    di->data[(di->n - 1)] = 0;
+    di->n--;
+
+    if (di->capacity / di->n == 4) {
+        di->capacity = di->capacity / 2;
+        printf("resizing array to %zu\n", di->capacity);
+    }
 }
 
 void dynacint_print(DynacInt *di) {
@@ -143,6 +150,12 @@ int main() {
     for (int i = 0; i < 18; i++) {
         int x = i * 3;
         dynacint_append(di, x);
+    }
+    
+    dynacint_print(di);
+    
+    for (int i = 0; i < 10; i++) {
+        dynacint_pop(di);
     }
     
     dynacint_print(di);
