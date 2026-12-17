@@ -126,8 +126,7 @@ void dynac_append(Dynac *dyn, void *val) {
 
         printf("resizing array to %zu\n", dyn->capacity);
         void *tmp = realloc(dyn->data, dyn->capacity * dyn->elem_size);
-        if (tmp == NULL)
-        {
+        if (tmp == NULL) {
             // regrets
             size_t c_attempt = dyn->capacity;
             dyn->capacity = dyn->capacity / 2;
@@ -143,7 +142,25 @@ void dynac_append(Dynac *dyn, void *val) {
 }
 
 void dynac_pop(Dynac *dyn) {
-    
+    void *elem = dynac_get(dyn, dyn->n);
+    // memset elem to free
+    memset(elem, 0, dyn->elem_size);
+    printf("dynac element popped: %zu\n", dyn->n);
+    dyn->n--;
+
+    if (dyn->capacity / dyn->n == 4) {
+        dyn->capacity = dyn->capacity / 2;
+        printf("resizing dynac -> %zu\n", dyn->capacity);
+        void *tmp = realloc(dyn->data, dyn->capacity * dyn->elem_size);
+        if (tmp == NULL) {
+            size_t c_attempt = dyn->capacity;
+            dyn->capacity = dyn->capacity * 2;
+
+            fprintf(stderr, "failed to reduce array to new capacity: %zu -> %zu\n", c_attempt, dyn->capacity);
+            printf("array capacity reset\n");
+        }
+        dyn->data = tmp;
+    }
 }
 
 void dynac_free(Dynac *dyn) {
@@ -205,6 +222,15 @@ int main() {
     for (int i = 0; i < 25; i++) {
         Point pi = {.x = i, .y = i * 2};
         dynac_append(point_array, &pi);
+    }
+
+    for (size_t i = 0; i < point_array->n; i++) {
+        Point *p_point = (Point *)dynac_get(point_array, i);
+        printf("point %p -> %d, %d\n", (void *)p_point, p_point->x, p_point->y);
+    }
+
+    for (int i = 0; i < 21; i++) {
+        dynac_pop(point_array);
     }
 
     for (size_t i = 0; i < point_array->n; i++) {
