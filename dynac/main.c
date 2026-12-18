@@ -142,7 +142,7 @@ void dynac_append(Dynac *dyn, void *val) {
 }
 
 void dynac_pop(Dynac *dyn) {
-    void *elem = dynac_get(dyn, dyn->n);
+    void *elem = dynac_get(dyn, dyn->n - 1);
     // memset elem to free
     memset(elem, 0, dyn->elem_size);
     printf("dynac element popped: %zu\n", dyn->n);
