@@ -4,18 +4,103 @@
 #include <stdalign.h>
 
 typedef struct ClinkNode {
-    struct ClinkNode *next;
     void *data;
+    struct ClinkNode *next;
 } ClinkNode;
 
 typedef struct Clink {
     int count;
+    size_t node_size;
     struct ClinkNode *head;
     struct ClinkNode *tail;
 } Clink;
 
+typedef struct Book {
+    int pages; 
+    int year;
+    char author[50];
+    char title[100];
+} Book;
+
+Clink *clink_init(size_t node_size) {
+    Clink *new_clink = malloc(sizeof(Clink));
+
+    if (!new_clink) {
+        perror("clink init");
+        exit(EXIT_FAILURE);
+    }
+    
+    new_clink->count = 0;
+    new_clink->node_size = node_size;
+    new_clink->head = NULL;
+    new_clink->tail = NULL;
+
+    return new_clink;
+}
+
+void clink_append(Clink *c, void *new_data) {
+    ClinkNode *new_node = malloc(sizeof(ClinkNode));
+
+    if (!new_node) {
+        perror("clink node create");
+        exit(EXIT_FAILURE);
+    }
+
+    new_node->data = malloc(c->node_size);
+    
+    if (!new_node->data) {
+        perror("clink node data create");
+        exit(EXIT_FAILURE);
+    }
+
+    memcpy(new_node->data, new_data, c->node_size);
+    new_node->next = NULL;
+
+    if (c->head == NULL) {
+        printf("setting initial node\n");
+        c->head = new_node;
+        c->tail = new_node;
+    }
+    else {
+        printf("adding to tail\n");
+        c->tail->next = new_node;
+        c->tail = c->tail->next;
+    }
+
+    c->count++;
+}
+
+void clink_print(Clink *c) {
+    ClinkNode *chead = c->head;
+    while(chead) {
+        printf("clink node: %p\n", (void *)chead);
+        chead = chead->next;
+    }
+}
+
 int main(void) {
     printf("size of clink node: %zu (align %zu)\n", sizeof(ClinkNode), alignof(ClinkNode));
-    printf("size of clink: %zu (align %zu)\n", sizeof(Clink), alignof(Clink));
-    return EXIT_SUCCESS;
+    printf("size of clink: %zu (align %zu)\n\n", sizeof(Clink), alignof(Clink));
+
+    Clink *clink = clink_init(sizeof(float));
+
+    printf("clink init (float)\ncount: %d\tnode size: %zu\n", clink->count, clink->node_size);
+
+    for (int i = 0; i < 3; i++) {
+        float x = 1.5 * i;
+        clink_append(clink, &x);
+    }
+
+    clink_print(clink);
+    
+    ClinkNode *chead = clink->head; 
+    while (chead) {
+        float px = *((float *)chead->data);
+        printf("clink node (float): %f\n", px);
+        chead = chead->next;
+    }
+
+    Book b1 = {.pages = 100, .year = 2000, .author = "jesse", .title = "memoire"};
+
+    return 0;
 }

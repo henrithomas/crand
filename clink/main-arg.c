@@ -49,9 +49,9 @@ void free_args(Arg *head)
     while (tmp)
     {
         head = head->next;
-	printf("freeing node: %d\n", tmp->n);
-	free(tmp->val);
-	free(tmp);
+        printf("freeing node: %d\n", tmp->n);
+        free(tmp->val);
+        free(tmp);
         tmp = head;
     }
 }
