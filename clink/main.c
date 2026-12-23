@@ -159,7 +159,7 @@ int main(void) {
         chead2 = chead2->next;
     }
 
-    //clink_free(clink);
+    clink_free(clink);
 
     Book b1 = {.pages = 100, .year = 2000, .author = "jesse", .title = "memoire"};
 
