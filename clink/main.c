@@ -60,14 +60,60 @@ void clink_append(Clink *c, void *new_data) {
         printf("setting initial node\n");
         c->head = new_node;
         c->tail = new_node;
+        printf("head -> %p\ttail -> %p\n", c->head, c->tail);
     }
     else {
-        printf("adding to tail\n");
+        printf("adding to tail -> %p\n", new_node);
         c->tail->next = new_node;
         c->tail = c->tail->next;
     }
 
     c->count++;
+}
+
+void clink_pop(Clink *c) {
+    if (c->head == NULL) return;
+    
+    // only one node, free data, then head and tail data, then set head and tail null
+    if (c->head->next == NULL) {
+        printf("popping head -> %p\n", c->head);
+        free(c->head->data);
+        free(c->head);
+        c->head = NULL;
+        c->tail = NULL;
+        return;
+    }
+
+    ClinkNode *tmp = NULL;
+    ClinkNode *prev = NULL;
+
+    tmp = c->head->next;
+    prev = c->head;
+
+    while (tmp->next != NULL) {
+        prev = tmp;
+        tmp = tmp->next;
+    }
+
+    printf("popping node -> %p\n", tmp);
+    free(tmp->data);
+    free(tmp);
+    
+    prev->next = NULL;
+    c->tail = prev;
+}
+
+void clink_free(Clink *c) {
+    ClinkNode *chead = c->head;
+    ClinkNode *tmp = c->head;
+
+    while (tmp) {
+        chead = chead->next;
+        printf("freeing node %p\n",tmp);
+        free(tmp->data);
+        free(tmp);
+        tmp = chead;
+    }
 }
 
 void clink_print(Clink *c) {
@@ -90,15 +136,30 @@ int main(void) {
         float x = 1.5 * i;
         clink_append(clink, &x);
     }
+    printf("clink size: %d\n", clink->count);
 
     clink_print(clink);
-    
+
     ClinkNode *chead = clink->head; 
     while (chead) {
         float px = *((float *)chead->data);
         printf("clink node (float): %f\n", px);
         chead = chead->next;
     }
+
+    clink_pop(clink);
+    
+    clink_print(clink);
+
+    printf("\n");
+    ClinkNode *chead2 = clink->head; 
+    while (chead2) {
+        float px = *((float *)chead2->data);
+        printf("clink node (float): %f\n", px);
+        chead2 = chead2->next;
+    }
+
+    //clink_free(clink);
 
     Book b1 = {.pages = 100, .year = 2000, .author = "jesse", .title = "memoire"};
 
