@@ -38,6 +38,10 @@ Clink *clink_init(size_t node_size) {
     return new_clink;
 }
 
+ClinkNode *clink_new_node(void *new_data) {
+
+}
+
 void clink_append(Clink *c, void *new_data) {
     ClinkNode *new_node = malloc(sizeof(ClinkNode));
 
@@ -103,6 +107,37 @@ void clink_pop(Clink *c) {
     c->tail = prev;
 }
 
+void clink_insert(Clink *c, int idx, void *new_data) {
+
+}
+
+void clink_delete(Clink *c, int idx) {
+    printf("deleting at index: %d", idx);
+
+    if (c->head == NULL || idx > c->count - 1 || idx < 0) return;
+
+    if (idx == 0) {
+        ClinkNode *temp = c->head;
+        c->head = c->head->next;
+        free(temp->data);
+        free(temp);
+    } 
+
+    if (idx == c->count - 1) clink_pop(c);
+
+    ClinkNode *temp = c->head->next;
+    ClinkNode *prev = c->head;
+    // go to node at given index
+    for (int i = 0; i <= idx; i++) {
+        prev = temp;
+        temp = temp->next;
+    }
+}
+
+void clink_prepend(Clink *c, void *new_data) {
+
+}
+
 void clink_free(Clink *c) {
     ClinkNode *chead = c->head;
     ClinkNode *tmp = c->head;
@@ -136,7 +171,7 @@ int main(void) {
         float x = 1.5 * i;
         clink_append(clink, &x);
     }
-    printf("clink size: %d\n", clink->count);
+    printf("clink size: %d\n\n", clink->count);
 
     clink_print(clink);
 
