@@ -59,6 +59,12 @@ ClinkNode *clink_new_node(Clink *c, void *new_data) {
     return new_node;
 }
 
+void clink_free_node(ClinkNode *node) {
+    printf("freeing node -> %p\n", node);
+    free(node->data);
+    free(node);
+}
+
 void clink_append(Clink *c, void *new_data) {
     ClinkNode *new_node = clink_new_node(c, new_data); 
 
@@ -140,8 +146,7 @@ void clink_delete(Clink *c, int idx) {
     }
     
     prev->next = temp->next;
-    free(temp->data);
-    free(temp);
+    clink_free_node(temp);
 }
 
 void clink_prepend(Clink *c, void *new_data) {
@@ -150,14 +155,12 @@ void clink_prepend(Clink *c, void *new_data) {
 
 void clink_free(Clink *c) {
     ClinkNode *chead = c->head;
-    ClinkNode *tmp = c->head;
+    ClinkNode *temp = c->head;
 
-    while (tmp) {
+    while (temp) {
         chead = chead->next;
-        printf("freeing node %p\n",tmp);
-        free(tmp->data);
-        free(tmp);
-        tmp = chead;
+        clink_free_node(temp);
+        temp = chead;
     }
 }
 
@@ -193,7 +196,7 @@ int main(void) {
     }
 
     //clink_pop(clink);
-    //clink_delete(clink, 2);
+    clink_delete(clink, 1);
 
     clink_print(clink);
 
