@@ -38,11 +38,7 @@ Clink *clink_init(size_t node_size) {
     return new_clink;
 }
 
-ClinkNode *clink_new_node(void *new_data) {
-
-}
-
-void clink_append(Clink *c, void *new_data) {
+ClinkNode *clink_new_node(Clink *c, void *new_data) {
     ClinkNode *new_node = malloc(sizeof(ClinkNode));
 
     if (!new_node) {
@@ -59,6 +55,12 @@ void clink_append(Clink *c, void *new_data) {
 
     memcpy(new_node->data, new_data, c->node_size);
     new_node->next = NULL;
+    
+    return new_node;
+}
+
+void clink_append(Clink *c, void *new_data) {
+    ClinkNode *new_node = clink_new_node(c, new_data); 
 
     if (c->head == NULL) {
         printf("setting initial node\n");
@@ -112,7 +114,7 @@ void clink_insert(Clink *c, int idx, void *new_data) {
 }
 
 void clink_delete(Clink *c, int idx) {
-    printf("deleting at index: %d", idx);
+    printf("deleting at index: %d\n", idx);
 
     if (c->head == NULL || idx > c->count - 1 || idx < 0) return;
 
@@ -121,17 +123,25 @@ void clink_delete(Clink *c, int idx) {
         c->head = c->head->next;
         free(temp->data);
         free(temp);
+        return;
     } 
 
-    if (idx == c->count - 1) clink_pop(c);
+    if (idx == c->count - 1) { 
+        clink_pop(c);
+        return;
+    }
 
     ClinkNode *temp = c->head->next;
     ClinkNode *prev = c->head;
-    // go to node at given index
-    for (int i = 0; i <= idx; i++) {
+    // go to node at given index, temp is already at index 1
+    for (int i = 1; i < idx; i++) {
         prev = temp;
         temp = temp->next;
     }
+    
+    prev->next = temp->next;
+    free(temp->data);
+    free(temp);
 }
 
 void clink_prepend(Clink *c, void *new_data) {
@@ -182,8 +192,9 @@ int main(void) {
         chead = chead->next;
     }
 
-    clink_pop(clink);
-    
+    //clink_pop(clink);
+    //clink_delete(clink, 2);
+
     clink_print(clink);
 
     printf("\n");
