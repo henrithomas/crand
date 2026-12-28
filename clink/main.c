@@ -83,6 +83,14 @@ void clink_append(Clink *c, void *new_data) {
     c->count++;
 }
 
+void clink_prepend(Clink *c, void *new_data) {
+    ClinkNode *new_head = clink_new_node(c, new_data);
+    printf("prepending to head -> %p\n", new_head);
+    new_head->next = c->head;
+    c->head = new_head;
+    c->count++;
+}
+
 void clink_pop(Clink *c) {
     if (c->head == NULL) return;
     
@@ -92,6 +100,7 @@ void clink_pop(Clink *c) {
         clink_free_node(c->head);
         c->head = NULL;
         c->tail = NULL;
+        c->count--;
         return;
     }
 
@@ -111,10 +120,32 @@ void clink_pop(Clink *c) {
     
     prev->next = NULL;
     c->tail = prev;
+    c->count--;
 }
 
 void clink_insert(Clink *c, int idx, void *new_data) {
+    printf("inserting at index: %d\n", idx);
 
+    if (c->head == NULL || idx > c-> count - 1 || idx < 0) return;
+
+    if (idx == 0) {
+        clink_prepend(c, new_data);
+        return;
+    }
+
+    ClinkNode *temp = c->head->next;
+    ClinkNode *prev = c->head;
+
+    for (int i = 1; i < idx; i++) {
+        prev = temp;
+        temp = temp->next;
+    }
+    
+    ClinkNode *new_node = clink_new_node(c, new_data);
+    prev->next = new_node;
+    new_node->next = temp;
+
+    c->count++;
 }
 
 void clink_delete(Clink *c, int idx) {
@@ -126,6 +157,7 @@ void clink_delete(Clink *c, int idx) {
         ClinkNode *temp = c->head;
         c->head = c->head->next;
         clink_free_node(temp);
+        c->count--;
         return;
     } 
 
@@ -144,14 +176,7 @@ void clink_delete(Clink *c, int idx) {
     
     prev->next = temp->next;
     clink_free_node(temp);
-}
-
-void clink_prepend(Clink *c, void *new_data) {
-    ClinkNode *new_head = clink_new_node(c, new_data);
-    printf("prepending to head -> %p\n", new_head);
-    new_head->next = c->head;
-    c->head = new_head;
-    c->count++;
+    c->count--;
 }
 
 void clink_free(Clink *c) {
@@ -173,6 +198,29 @@ void clink_print(Clink *c) {
     }
 }
 
+void clink_floats_print(Clink *c) {
+    printf("\n");
+    ClinkNode *float_node = c->head; 
+    while (float_node) {
+        float px = *((float *)float_node->data);
+        printf("clink node (float): %f\n", px);
+        float_node = float_node->next;
+    }
+
+}
+
+void clink_books_print(Clink *c) {
+    printf("\n");
+    ClinkNode *book_node = c->head;
+    while(book_node) {
+        Book b = *((Book *)book_node->data);
+        printf("clink node (book): {%s, %s, %d, %d}\n", b.title, b.author, b.year, b.pages);
+
+        book_node = book_node->next;
+    }
+
+}
+
 int main(void) {
     printf("size of clink node: %zu (align %zu)\n", sizeof(ClinkNode), alignof(ClinkNode));
     printf("size of clink: %zu (align %zu)\n\n", sizeof(Clink), alignof(Clink));
@@ -192,28 +240,19 @@ int main(void) {
 
     clink_print(clink);
 
-    ClinkNode *chead = clink->head; 
-    while (chead) {
-        float px = *((float *)chead->data);
-        printf("clink node (float): %f\n", px);
-        chead = chead->next;
-    }
+    clink_floats_print(clink);
 
     printf("\nclink head: %p\tclink tail: %p\n", clink->head, clink->tail);
 
-    clink_pop(clink);
+    float z = 7.891;
+    clink_insert(clink, 1, &z);
+    //clink_pop(clink);
     //clink_delete(clink, 1);
 
     clink_print(clink);
 
-    printf("\n");
-    ClinkNode *chead2 = clink->head; 
-    while (chead2) {
-        float px = *((float *)chead2->data);
-        printf("clink node (float): %f\n", px);
-        chead2 = chead2->next;
-    }
-    
+    clink_floats_print(clink);
+
     printf("\nclink head: %p\tclink tail: %p\n", clink->head, clink->tail);
 
     clink_free(clink);
@@ -232,14 +271,16 @@ int main(void) {
         clink_append(clink_books, &b_new);
     }
 
-    printf("\n");
-    ClinkNode *book_node = clink_books->head;
-    while(book_node) {
-        Book b = *((Book *)book_node->data);
-        printf("clink node (book): {%s, %s, %d, %d}\n", b.title, b.author, b.year, b.pages);
+    clink_books_print(clink_books);
 
-        book_node = book_node->next;
-    }
+    printf("\nclink books head: %p\tclink books tail: %p\n", clink_books->head, clink_books->tail);
+
+    clink_pop(clink_books);
+    clink_delete(clink_books, 4);
+
+    clink_books_print(clink_books);
+
+    printf("\nclink books head: %p\tclink books tail: %p\n", clink_books->head, clink_books->tail);
 
     clink_free(clink_books);
 
