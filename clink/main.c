@@ -89,27 +89,25 @@ void clink_pop(Clink *c) {
     // only one node, free data, then head and tail data, then set head and tail null
     if (c->head->next == NULL) {
         printf("popping head -> %p\n", c->head);
-        free(c->head->data);
-        free(c->head);
+        clink_free_node(c->head);
         c->head = NULL;
         c->tail = NULL;
         return;
     }
 
-    ClinkNode *tmp = NULL;
+    ClinkNode *temp = NULL;
     ClinkNode *prev = NULL;
 
-    tmp = c->head->next;
+    temp = c->head->next;
     prev = c->head;
 
-    while (tmp->next != NULL) {
-        prev = tmp;
-        tmp = tmp->next;
+    while (temp->next != NULL) {
+        prev = temp;
+        temp = temp->next;
     }
 
-    printf("popping node -> %p\n", tmp);
-    free(tmp->data);
-    free(tmp);
+    printf("popping node -> %p\n", temp);
+    clink_free_node(temp);
     
     prev->next = NULL;
     c->tail = prev;
@@ -127,8 +125,7 @@ void clink_delete(Clink *c, int idx) {
     if (idx == 0) {
         ClinkNode *temp = c->head;
         c->head = c->head->next;
-        free(temp->data);
-        free(temp);
+        clink_free_node(temp);
         return;
     } 
 
@@ -150,7 +147,11 @@ void clink_delete(Clink *c, int idx) {
 }
 
 void clink_prepend(Clink *c, void *new_data) {
-
+    ClinkNode *new_head = clink_new_node(c, new_data);
+    printf("prepending to head -> %p\n", new_head);
+    new_head->next = c->head;
+    c->head = new_head;
+    c->count++;
 }
 
 void clink_free(Clink *c) {
@@ -167,7 +168,7 @@ void clink_free(Clink *c) {
 void clink_print(Clink *c) {
     ClinkNode *chead = c->head;
     while(chead) {
-        printf("clink node: %p\n", (void *)chead);
+        printf("clink node address: %p\n", (void *)chead);
         chead = chead->next;
     }
 }
@@ -175,7 +176,8 @@ void clink_print(Clink *c) {
 int main(void) {
     printf("size of clink node: %zu (align %zu)\n", sizeof(ClinkNode), alignof(ClinkNode));
     printf("size of clink: %zu (align %zu)\n\n", sizeof(Clink), alignof(Clink));
-
+    
+    printf("\n\n--- float clink ---\n\n");
     Clink *clink = clink_init(sizeof(float));
 
     printf("clink init (float)\ncount: %d\tnode size: %zu\n", clink->count, clink->node_size);
@@ -184,6 +186,8 @@ int main(void) {
         float x = 1.5 * i;
         clink_append(clink, &x);
     }
+    float y = 5.678;
+    clink_prepend(clink, &y);
     printf("clink size: %d\n\n", clink->count);
 
     clink_print(clink);
@@ -195,8 +199,10 @@ int main(void) {
         chead = chead->next;
     }
 
-    //clink_pop(clink);
-    clink_delete(clink, 1);
+    printf("\nclink head: %p\tclink tail: %p\n", clink->head, clink->tail);
+
+    clink_pop(clink);
+    //clink_delete(clink, 1);
 
     clink_print(clink);
 
@@ -207,10 +213,35 @@ int main(void) {
         printf("clink node (float): %f\n", px);
         chead2 = chead2->next;
     }
+    
+    printf("\nclink head: %p\tclink tail: %p\n", clink->head, clink->tail);
 
     clink_free(clink);
 
+    // testing clink with books struct
+    printf("\n\n--- book clink ---\n\n");
+    Clink *clink_books = clink_init(sizeof(Book));
+    
     Book b1 = {.pages = 100, .year = 2000, .author = "jesse", .title = "memoire"};
+    clink_append(clink_books, &b1);
+
+    for (int i = 0; i < 10; i++) {
+        Book b_new = {.pages = 200 + i, .year = 1960 + i};
+        snprintf(b_new.title, sizeof b_new.title, "book-%d", i);
+        snprintf(b_new.author, sizeof b_new.author, "author-%d", i);
+        clink_append(clink_books, &b_new);
+    }
+
+    printf("\n");
+    ClinkNode *book_node = clink_books->head;
+    while(book_node) {
+        Book b = *((Book *)book_node->data);
+        printf("clink node (book): {%s, %s, %d, %d}\n", b.title, b.author, b.year, b.pages);
+
+        book_node = book_node->next;
+    }
+
+    clink_free(clink_books);
 
     return 0;
 }
