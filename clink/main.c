@@ -46,14 +46,7 @@ ClinkNode *clink_new_node(Clink *c, void *new_data) {
         exit(EXIT_FAILURE);
     }
 
-    new_node->data = malloc(c->node_size);
-    
-    if (!new_node->data) {
-        perror("clink node data create");
-        exit(EXIT_FAILURE);
-    }
-
-    memcpy(new_node->data, new_data, c->node_size);
+    new_node->data = new_data;
     new_node->next = NULL;
     
     return new_node;
@@ -61,7 +54,6 @@ ClinkNode *clink_new_node(Clink *c, void *new_data) {
 
 void clink_free_node(ClinkNode *node) {
     printf("freeing node -> %p\n", node);
-    free(node->data);
     free(node);
 }
 
@@ -130,6 +122,11 @@ void clink_insert(Clink *c, int idx, void *new_data) {
 
     if (idx == 0) {
         clink_prepend(c, new_data);
+        return;
+    }
+
+    if (idx == c->count - 1) {
+        clink_append(c, new_data);
         return;
     }
 
@@ -206,7 +203,6 @@ void clink_floats_print(Clink *c) {
         printf("clink node (float): %f\n", px);
         float_node = float_node->next;
     }
-
 }
 
 void clink_books_print(Clink *c) {
@@ -218,7 +214,6 @@ void clink_books_print(Clink *c) {
 
         book_node = book_node->next;
     }
-
 }
 
 int main(void) {
@@ -228,12 +223,19 @@ int main(void) {
     printf("\n\n--- float clink ---\n\n");
     Clink *clink = clink_init(sizeof(float));
 
+    int float_count = 10;
+    float farr[10];
+
     printf("clink init (float)\ncount: %d\tnode size: %zu\n", clink->count, clink->node_size);
 
-    for (int i = 0; i < 3; i++) {
-        float x = 1.5 * i;
-        clink_append(clink, &x);
+    for (int i = 0; i < float_count; i++) {
+        farr[i] = 1.5 * i;
     }
+
+    for (int i = 0; i < float_count; i++) {
+        clink_append(clink, &farr[i]);
+    }
+
     float y = 5.678;
     clink_prepend(clink, &y);
     printf("clink size: %d\n\n", clink->count);
@@ -261,25 +263,40 @@ int main(void) {
     printf("\n\n--- book clink ---\n\n");
     Clink *clink_books = clink_init(sizeof(Book));
     
+    int books_count = 10;
+    Book barr[10];
+
     Book b1 = {.pages = 100, .year = 2000, .author = "jesse", .title = "memoire"};
     clink_append(clink_books, &b1);
 
-    for (int i = 0; i < 10; i++) {
-        Book b_new = {.pages = 200 + i, .year = 1960 + i};
-        snprintf(b_new.title, sizeof b_new.title, "book-%d", i);
-        snprintf(b_new.author, sizeof b_new.author, "author-%d", i);
-        clink_append(clink_books, &b_new);
+    for (int i = 0; i < books_count; i++) {
+        barr[i].pages = 200 + i; 
+        barr[i].year = 1960 + i;
+        snprintf(barr[i].title, sizeof barr[i].title, "book-%d", i);
+        snprintf(barr[i].author, sizeof barr[i].author, "author-%d", i);
+    }
+
+    for (int i = 0; i < books_count; i++) {
+        clink_append(clink_books, &barr[i]);
     }
 
     clink_books_print(clink_books);
 
+    printf("clink books size: %d\n\n", clink_books->count);
     printf("\nclink books head: %p\tclink books tail: %p\n", clink_books->head, clink_books->tail);
 
     clink_pop(clink_books);
     clink_delete(clink_books, 4);
 
+    Book b_insert = {.pages = 1000, .year = 2000, .author = "insert", .title="insert book"};
+    clink_insert(clink_books, 5, &b_insert);
+    clink_insert(clink_books, 0, &b_insert);
+    Book b_insert2 = {.pages = 3000, .year = 2010, .author = "insert", .title="insert book (end)"};
+    clink_insert(clink_books, clink_books->count - 1, &b_insert2);
+
     clink_books_print(clink_books);
 
+    printf("clink books size: %d\n\n", clink_books->count);
     printf("\nclink books head: %p\tclink books tail: %p\n", clink_books->head, clink_books->tail);
 
     clink_free(clink_books);
